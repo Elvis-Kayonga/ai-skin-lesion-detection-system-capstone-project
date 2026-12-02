@@ -98,3 +98,60 @@ def test_new_rules_can_be_added_without_changing_existing_ones():
     dark = jpeg_bytes(Image.new("RGB", (300, 300), (2, 2, 2)))
     with pytest.raises(ImageRejected, match="too dark"):
         ImageValidator([FileTypeCheck(), TooDark()]).validate("image/jpeg", dark)
+
+
+# ---------------- skin gate (added after the defence panel) ----------------
+from pathlib import Path  # noqa: E402
+
+from conftest import SAMPLE_LESION, skin_textured_image  # noqa: E402
+
+from app.ml.skin_gate import ObjectRecogniser, SkinGate, skin_colour_ratio  # noqa: E402
+from app.quality import SkinContentCheck  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+GATE_WEIGHTS = REPO / "backend" / "model" / "gate" / "mobilenet_v3_large_imagenet.pth"
+
+
+@pytest.fixture(scope="module")
+def gate():
+    return SkinGate(ObjectRecogniser(GATE_WEIGHTS))
+
+
+@pytest.mark.parametrize("tone", [(232, 190, 172), (196, 140, 110), (141, 85, 56), (88, 52, 36)])
+def test_skin_colour_ratio_is_high_from_light_to_dark_skin_tones(tone):
+    """The colour range must cover Fitzpatrick I to VI, not only light skin."""
+    assert skin_colour_ratio(skin_textured_image(tone=tone)) > 0.8
+
+
+@pytest.mark.parametrize("colour", [(40, 90, 220), (50, 160, 60), (245, 245, 245), (20, 20, 20)])
+def test_skin_colour_ratio_is_low_for_sky_grass_paper_and_black(colour):
+    from PIL import Image
+    assert skin_colour_ratio(Image.new("RGB", (300, 300), colour)) < 0.1
+
+
+def test_gate_accepts_real_lesion_photos(gate):
+    from PIL import Image
+    photos = [SAMPLE_LESION, *sorted((REPO / "sample_images" / "dark_skin").glob("*.jpg"))[:10]]
+    for p in photos:
+        assert gate.assess(Image.open(p)).is_skin, p.name
+
+
+@pytest.mark.parametrize("name", ["chelsea.jpg", "coffee.jpg", "rocket.jpg", "text.jpg", "page.jpg"])
+def test_gate_rejects_everyday_objects_and_documents(gate, name):
+    from PIL import Image
+    verdict = gate.assess(Image.open(REPO / "sample_images" / "not_skin" / name))
+    assert not verdict.is_skin and verdict.reason
+
+
+def test_gate_still_works_with_colour_only_when_object_weights_are_missing():
+    from PIL import Image
+    colour_only = SkinGate(ObjectRecogniser(Path("does/not/exist.pth")))
+    assert colour_only.assess(skin_textured_image()).is_skin
+    assert not colour_only.assess(Image.new("RGB", (300, 300), (40, 90, 220))).is_skin
+
+
+def test_skin_content_check_raises_image_rejected_with_a_helpful_message(gate):
+    from PIL import Image
+    upload = Upload("image/jpeg", jpeg_bytes(Image.open(REPO / "sample_images" / "not_skin" / "chelsea.jpg")))
+    err = rejected(SkinContentCheck(gate), upload)
+    assert err.status_code == 422 and "close-up photo of the skin lesion" in err.message

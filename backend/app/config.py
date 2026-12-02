@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     # (all scored >= 6.9; Gaussian-blurred copies with sigma >= 3 scored <= 5.6). Only catches severe blur.
     blur_threshold: float = 5.0
     sharpness_side_px: int = 512
+    # Skin gate (added after the defence panel): rejects photos that do not show skin.
+    # See app/ml/skin_gate.py and docs/results/skin_gate_check.csv for how the thresholds were chosen.
+    skin_check_enabled: bool = True
+    skin_gate_weights: Path = BASE_DIR / "model" / "gate" / "mobilenet_v3_large_imagenet.pth"
+    skin_min_colour_ratio: float = 0.30
+    skin_object_veto: float = 0.50
 
     # The deployed model is the dark-skin fine-tune from Phase 4b. The original HAM10000-only model is kept in
     # model/original: set MODEL_DIR=model/original and MODEL_VERSION=efficientnet_b3-v0 to run it instead.

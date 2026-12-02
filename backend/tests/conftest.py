@@ -46,6 +46,13 @@ def textured_image(size=(400, 400), seed=0) -> Image.Image:
     return Image.fromarray(rng.integers(0, 255, (size[1], size[0], 3), dtype=np.uint8))
 
 
+def skin_textured_image(size=(400, 400), seed=0, tone=(196, 140, 110)) -> Image.Image:
+    """Skin-coloured texture: sharp enough for the blur check and inside the skin gate's colour range."""
+    rng = np.random.default_rng(seed)
+    a = rng.normal(tone, 18, (size[1], size[0], 3))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def blurry_image() -> Image.Image:
     return textured_image().filter(ImageFilter.GaussianBlur(14))
 

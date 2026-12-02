@@ -1,0 +1,21 @@
+digraph G {
+  graph [dpi=220, rankdir=TB, nodesep=0.3, ranksep=0.55, fontname="DejaVu Sans"];
+  node [shape=record, style=filled, fillcolor="#F7F7F7", color="#555555", fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#444444"];
+  AC [label="{AppContainer|builds all parts once\l|start(), warm_up()\l}"];
+  SS [label="{ScreeningService|screen(user, type, data)\lget_case(), list_cases()\l}", fillcolor="#EAF2FB"];
+  AS [label="{AuthService|register(), login()\lauthenticate(token)\l}", fillcolor="#EAF2FB"];
+  IV [label="{ImageValidator|checks: QualityCheck[]\l|validate(type, data)\l}"];
+  QC [label="{«abstract» QualityCheck|check(upload)\l|FileTypeCheck\lFileSizeCheck\lDecodableCheck\lResolutionCheck\lBlurCheck\lSkinContentCheck (new)\l}"];
+  SG [label="{SkinGate (new)|colour ratio + object veto\l|assess(image)\l}", fillcolor="#FFF6DA"];
+  LC [label="{«abstract» LesionClassifier|load(), predict(image)\l|EfficientNetClassifier\l(MC Dropout x10)\l}"];
+  EX [label="{«abstract» Explainer|explain(image, class)\l|GradCamExplainer\l}"];
+  RP [label="{ReviewPolicy|entropy, melanoma thresholds\l|decide(probs, entropy)\l}"];
+  DATA [label="{Data access|CaseRepository\lUserRepository\lImageStore\l}"];
+  SEC [label="{Security|PasswordHasher (bcrypt)\lTokenService (JWT)\l}"];
+  AC -> SS [label="creates"]; AC -> AS;
+  SS -> IV; SS -> LC; SS -> EX; SS -> RP; SS -> DATA;
+  AS -> DATA; AS -> SEC;
+  IV -> QC [arrowhead=odiamond]; QC -> SG [label="SkinContentCheck uses"];
+  EX -> LC [style=dashed, label="uses its network"];
+}

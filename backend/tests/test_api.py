@@ -7,9 +7,10 @@ Run from the repo root:  python -m pytest backend/tests -q
 import base64
 import io
 import uuid
+from pathlib import Path
 
 import pytest
-from conftest import blurry_image, jpeg_bytes, png_bytes, textured_image
+from conftest import blurry_image, jpeg_bytes, png_bytes, skin_textured_image, textured_image
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -109,9 +110,23 @@ def test_rejects_blurry_image(client):
     assert r.status_code == 422 and "too blurry" in r.json()["detail"]
 
 
+def test_rejects_photo_that_is_not_skin(client):
+    """Added after the defence panel: a photo of an object must not reach the lesion model."""
+    _, h = new_user(client)
+    cat = (Path(__file__).resolve().parents[2] / "sample_images" / "not_skin" / "chelsea.jpg").read_bytes()
+    r = upload(client, h, cat)
+    assert r.status_code == 422 and "does not look like skin" in r.json()["detail"]
+
+
+def test_rejects_random_colour_noise_as_not_skin(client):
+    _, h = new_user(client)
+    r = upload(client, h, jpeg_bytes(textured_image()))
+    assert r.status_code == 422 and "does not look like skin" in r.json()["detail"]
+
+
 def test_accepts_png_with_transparency(client):
     _, h = new_user(client)
-    rgba = textured_image().convert("RGBA")
+    rgba = skin_textured_image().convert("RGBA")
     r = upload(client, h, png_bytes(rgba), content_type="image/png", name="lesion.png")
     assert r.status_code == 200, r.text
 
