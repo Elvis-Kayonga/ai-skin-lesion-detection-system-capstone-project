@@ -26,6 +26,7 @@ Links:
 
 ## Contents
 
+0. [For moderators: run and check the project in 10 minutes](#0-for-moderators-run-and-check-the-project-in-10-minutes) and [Changes after the defence panel](#changes-after-the-defence-panel)
 1. [Project status at a glance](#1-project-status-at-a-glance)
 2. [What is in this repo](#2-what-is-in-this-repo) (and [2.1 System architecture](#21-system-architecture))
 3. [Quick start](#3-quick-start)
@@ -44,6 +45,65 @@ Links:
 
 ---
 
+## 0. For moderators: run and check the project in 10 minutes
+
+Everything needed to run the app is in this repository, including the trained model weights (about 45 MB) and the small model used by the skin gate. No dataset download and no GPU are needed to run or test the app.
+
+**What you need:** Git, Python 3.10 to 3.13, Node.js 18 or newer (20 recommended). About 3 GB of free disk space for PyTorch. Internet access the first time, to install packages.
+
+**Option A: Docker (one command, closest to production).** Needs Docker Desktop.
+
+```bash
+git clone https://github.com/Elvis-Kayonga/ai-skin-lesion-detection-system-capstone-project.git
+cd ai-skin-lesion-detection-system-capstone-project
+cp .env.example .env          # then open .env and set SECRET_KEY (32+ characters) and POSTGRES_PASSWORD
+docker compose up --build -d
+```
+
+Open http://localhost:8080 for the web app and http://localhost:8000/docs for the API.
+
+**Option B: run it directly (macOS / Linux).**
+
+```bash
+git clone https://github.com/Elvis-Kayonga/ai-skin-lesion-detection-system-capstone-project.git
+cd ai-skin-lesion-detection-system-capstone-project/backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install --upgrade pip
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # CPU build, smaller
+pip install -r requirements.txt -r requirements-dev.txt
+python -c "import secrets; open('.env','w').write('SECRET_KEY='+secrets.token_hex(32)+'\n')"
+uvicorn app.main:app --port 8000
+```
+
+In a second terminal:
+
+```bash
+cd ai-skin-lesion-detection-system-capstone-project/frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. On Windows, use the PowerShell commands in Section 3 (the only difference is `.venv\Scripts\activate`), or run `.\start.bat` after the first setup.
+
+**Check that it works (about 2 minutes):**
+
+1. http://localhost:8000/health should show `"model_loaded": true`.
+2. In the web app, upload `sample_images/ISIC_0030440.jpg`: you get a class, probabilities, an uncertainty level, a heatmap and a review warning.
+3. Upload `sample_images/not_skin/chelsea.jpg` (a cat) or `sample_images/not_skin/page.jpg` (a document): the app refuses it with "This photo does not look like skin".
+4. Upload `sample_images/blurry_example_will_be_rejected.jpg` and `sample_images/not_an_image_will_be_rejected.txt`: both are refused with a clear message.
+5. Run the tests from the repo root: `python -m pytest backend/tests -q` (81 tests, about 30 seconds on a laptop CPU).
+
+### Changes after the defence panel
+
+| Panel feedback | What changed in the code | Where |
+|---|---|---|
+| Photos that are not skin should be blocked | New skin gate (colour check plus a small ImageNet object model) runs before the lesion model. Tested on 68 skin and 32 non-skin images in the repo: 68 of 68 skin photos accepted, 31 of 32 non-skin photos refused | `backend/app/ml/skin_gate.py`, `SkinContentCheck` in `backend/app/quality.py`, Section 5.6 |
+| Train for more iterations to raise accuracy | New extended training script: up to 40 epochs with warm-up and cosine schedule, longer patience, label smoothing, stronger augmentation and test-time augmentation, on the same lesion-level split | `backend/scripts/train_extended.py`, Section 14 |
+| Wider review of existing systems | Done in the report (Chapter 2) | Final report PDF |
+| Plan for real-world use | Minimal pilot with Ministry of Health permission added to future work | Section 13 |
+
+---
+
 ## 1. Project status at a glance
 
 Requirements from my proposal and where they stand:
@@ -51,7 +111,7 @@ Requirements from my proposal and where they stand:
 | ID | Requirement | Status | Where to see it |
 |---|---|---|---|
 | FR-01 | Upload a lesion image in the web app | Done (upload, drag and drop, camera) | Section 4 |
-| FR-02 | Validate format, resolution and size | Done (plus a blur check) | Section 10 |
+| FR-02 | Validate format, resolution and size | Done (plus a blur check and a skin gate that blocks photos that are not skin) | Section 5.6 |
 | FR-03 | Classify into the 7 HAM10000 classes | Done | Section 5 |
 | FR-04 | Estimate uncertainty and show it | Done (MC Dropout, Low / Medium / High) | Section 5.3 |
 | FR-05 | Grad-CAM heatmap for the top class | Done | Section 9 |
@@ -75,8 +135,10 @@ backend/              FastAPI server, model code, database, upload checks
                       Grad-CAM, review rule, calibration), quality.py (upload checks)
   model/              deployed model: efficientnet_b3_best.pth + model_config.json
   model/original/     the first model (HAM10000 only), kept as a fallback
-  tests/              63 pytest tests
-  scripts/            benchmark.py, smoke_test.py, calibrate.py, sus_score.py
+  tests/              81 pytest tests
+  scripts/            benchmark.py, smoke_test.py, calibrate.py, sus_score.py,
+                      check_skin_gate.py, train_extended.py
+  model/gate/         ImageNet MobileNetV3-Large used by the skin gate
 frontend/             React web app (Vite), 8 Vitest tests, 8 Playwright end-to-end journeys
 notebooks/            training and experiment notebooks (Section 14)
 docs/results/         every result file (CSV/JSON) behind the numbers in this README
@@ -90,6 +152,7 @@ docker-compose.yml    PostgreSQL + API + web, production-style setup
 start.bat, start.ps1  start the backend and frontend with one command (Windows)
 MODEL_EXPLANATION.md  plain-language explanation of the whole project
 sample_images/        a few HAM10000 images to try the app with
+  not_skin/           12 photos that are not skin (scikit-image test pictures) to try the skin gate
   dark_skin/          29 dark-skin test photos (Fitzpatrick IV-VI) the deployed model never trained on
 ```
 
@@ -261,6 +324,10 @@ See Section 11.
 | `/health` says `model_loaded: false` | Check that `backend/model/` has `efficientnet_b3_best.pth` and `model_config.json` |
 | Web app cannot reach the API | Make sure the backend is running on port 8000 and you opened the web app at `localhost:5173` or `127.0.0.1:5173` |
 | Server takes 15 to 20 seconds to start | Normal. It runs one warm-up prediction at start-up so the first real image is fast |
+| A real lesion photo is refused as "does not look like skin" | Take the photo closer so the skin fills most of the frame, with even light. To switch the gate off for testing, add `SKIN_CHECK_ENABLED=false` to `backend/.env` |
+| `pip install torch` is very slow or fails | Install the CPU build first: `pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu` |
+| `ImportError: libGL` or `libglib` on Linux | `sudo apt-get install -y libglib2.0-0 libgl1` |
+| Port 8000 or 5173 already in use | Stop the other program, or start the API with `--port 8001` and set `VITE_API_URL=http://localhost:8001` in `frontend/.env` |
 
 ## 4. How to use the app
 
@@ -269,7 +336,7 @@ There is no login screen. Open http://localhost:5173 and you are straight in.
 1. Add a photo in one of three ways: click **Take a photo** to use your camera, click **Upload a photo**, or drag and drop a file onto the box.
 2. Click **Analyse image**.
 3. Read the result card: most likely class, uncertainty meter, probability bars, and the heatmap next to your photo.
-4. Try `blurry_example_will_be_rejected.jpg` and `not_an_image_will_be_rejected.txt` from `sample_images/` to see the quality checks reject bad input with a clear message.
+4. Try `blurry_example_will_be_rejected.jpg` and `not_an_image_will_be_rejected.txt` from `sample_images/` to see the quality checks reject bad input with a clear message. Try any photo in `sample_images/not_skin/` (a cat, coffee, a rocket, a page of text) to see the skin gate refuse photos that are not skin.
 5. Open **History** to see past cases, and **Limitations** for the full limitations panel. A short version is also shown on the main screen.
 
 Camera notes: browsers only allow camera access on `localhost` or on an HTTPS site, and you must click Allow when asked. On a phone without in-page camera support, **Take a photo** opens the phone's own camera instead. If the camera is blocked, the app says so and you can upload a photo instead.
@@ -355,6 +422,22 @@ Charts:
 | ![Uncertainty](docs/figures/fig_uncertainty.png) | ![Class by body site](docs/figures/fig_class_site.png) |
 
 The confusion matrix and training curves are for v0. More: `docs/figures/fig_gradcam_examples.png` and `docs/figures/fig_samples.png`.
+
+### 5.6 Skin gate: blocking photos that are not skin (added after the defence)
+
+The lesion model always answers with one of its 7 classes, even for a photo of a cat. The defence panel asked for such photos to be blocked, so a sixth upload check now runs after the blur check and before the model:
+
+1. **Colour check.** The share of pixels inside a wide skin-colour range (YCrCb), ignoring near-black pixels such as the dark corners of dermoscopy photos. The range was checked on skin tones from very light to very dark. A photo needs at least 30% skin-coloured pixels.
+2. **Object check.** A MobileNetV3-Large trained on ImageNet (1,000 everyday objects, no "skin" class) looks at the photo. Skin photos get low, spread-out scores, often on look-alike classes such as "tick" or "Band Aid", which are ignored. If the model is at least 50% sure the photo shows a real object (a cat, a cup, a tripod, a web page), the photo is refused and the message says what it looks like.
+
+`python backend/scripts/check_skin_gate.py` runs the gate on every image in the repo and writes `docs/results/skin_gate_check.csv`:
+
+| Images | Handled correctly |
+|---|---|
+| Skin: 3 HAM10000 samples, 1 blurry sample, 29 dark-skin photos (Fitzpatrick IV to VI), 35 HAM10000 tiles from `fig_samples.png` | 68 of 68 accepted |
+| Not skin: 12 scikit-image photos, 7 architecture diagrams, 10 result charts, 3 generated images (sky, grass, paper) | 31 of 32 refused |
+
+The one miss is a pink microscope slide of stained tissue, which has skin colours and no clear object. The test set is small and the thresholds were chosen on it, so these numbers show that the gate works on typical cases, not how often it fails in the field. A close-up of a skin-coloured object can still pass. Settings: `SKIN_CHECK_ENABLED`, `SKIN_MIN_COLOUR_RATIO`, `SKIN_OBJECT_VETO` in `backend/.env`. If the gate's weights file is missing, the app logs a warning and keeps the colour check only.
 
 ## 6. The dark-skin work, step by step
 
@@ -453,7 +536,7 @@ It passed the other three: melanoma sensitivity on HAM10000 did not drop (it ros
 
 | Level | What it covers | Result |
 |---|---|---|
-| Backend unit and integration (pytest, `backend/tests`) | Each upload check, the review rule, password hashing and tokens, services with fake models, calibration maths, SUS scoring, and 18 API tests through the whole app | 63 passed |
+| Backend unit and integration (pytest, `backend/tests`) | Each upload check (including the skin gate on light to dark skin tones and on everyday objects), the review rule, password hashing and tokens, services with fake models, calibration maths, SUS scoring, and 20 API tests through the whole app | 81 passed |
 | Frontend unit (Vitest) | The API client: tokens, error messages, session recovery and retry | 8 passed |
 | End to end (Playwright, `frontend/e2e`) | 8 user journeys in Chromium, Firefox, WebKit, mobile Chrome and mobile Safari | 38 passed, 2 skipped (camera test needs a fake camera, which WebKit does not have) |
 | Code style (ruff, `backend/ruff.toml`) | Unused code, import order, naming, common bug patterns | No warnings |
@@ -654,7 +737,8 @@ Please read these.
 3. **Phone photos:** add smartphone data (for example PAD-UFES-20) to the dark-skin recipe.
 4. **Finish the tuning list** (freezing early layers, lower learning rate) with a new locked test set.
 5. **Calibration** refitted for v1 and switched on, and optional self-reported skin type per case so fairness can be monitored.
-6. **Usability study** (SUS) with health workers, then a supervised pilot with clinicians.
+6. **Usability study** (SUS) with health workers.
+7. **Minimal pilot with Ministry of Health permission.** Request permission from the Rwanda Ministry of Health (and approval from the Rwanda National Ethics Committee and the Rwanda Biomedical Centre where required) to run a small, supervised pilot in a few health centres. Health workers would use the tool alongside their normal care, every case would still be reviewed by a clinician, and the pilot would measure agreement with clinicians, referral rates and usability before any wider use.
 
 ## 14. Notebooks and how to retrain
 
@@ -665,6 +749,17 @@ Please read these.
 | `phase3_finetune_public.ipynb` | Fine-tune on HAM10000 + PAD-UFES-20, test on phone photos and dark skin | Kaggle, T4 |
 | `phase4_finetune_dark_skin.ipynb` | Fine-tune on Fitzpatrick17k dark-skin photos, 5-fold cross-validation | Kaggle, T4 |
 | `phase4b_tune_dark_skin.ipynb` | Locked test set, benign dark-skin lesions, step-by-step tuning, produces v1 | Kaggle, T4 (about 8.5 h) |
+
+**Extended training run (added after the defence panel).** The panel asked for more training iterations to raise accuracy. `backend/scripts/train_extended.py` retrains EfficientNet-B3 for up to 40 epochs on the same lesion-level split as the report. Because the first run's training loss had already fallen to 0.05 while validation F1 levelled off, it also adds stronger regularisation (label smoothing, random resized crops, separate learning rates for backbone and head, warm-up then cosine schedule, patience 8) and reports test results with and without test-time augmentation. It needs a GPU (Colab or Kaggle T4, about 1 to 2 hours):
+
+```bash
+pip install torch torchvision scikit-learn pandas pillow
+python backend/scripts/train_extended.py --images /path/to/HAM10000_images --out runs/extended
+# quick check that everything is wired up (a few images, 1 epoch, works on CPU):
+python backend/scripts/train_extended.py --images /path/to/HAM10000_images --out runs/smoke --epochs 1 --limit 28 --batch 4
+```
+
+It writes the best weights, the training history, `extended_test_metrics.json` and a `model_config.json` to `--out`. It never overwrites `backend/model/`. Before deploying a new model, re-pick the entropy threshold on validation data (MC Dropout section of the training notebook).
 
 To retrain v0: open `notebooks/skin_lesion_training.ipynb` in Google Colab with a GPU, run the cells in order and upload your own `kaggle.json` when asked (never commit it). Copy the resulting `efficientnet_b3_best.pth` and `model_config.json` into `backend/model/`.
 

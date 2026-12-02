@@ -15,6 +15,7 @@ export default function Limitations({ compact = false }) {
             <li><strong>Overconfidence.</strong> The model can show close to 100% for one class even when it is wrong. The review flag is a better warning than the probability.</li>
             <li><strong>Uncertainty is random near the threshold.</strong> The same image can be flagged on one run and not on the next.</li>
             <li><strong>Image quality.</strong> Very small or severely blurry images are rejected, but mild blur or poor lighting can pass.</li>
+            <li><strong>Photos that are not skin.</strong> Photos of objects, animals, documents or screens are blocked before the model runs. The check is a safety net: a close-up of a skin-coloured object can still get through.</li>
           </>
         )}
         <li><strong>Prototype only.</strong> Do not upload photos of real patients.</li>

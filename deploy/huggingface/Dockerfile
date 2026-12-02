@@ -22,6 +22,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 # Only the deployed model; the original model stays in the repo as a fallback.
 COPY backend/model/efficientnet_b3_best.pth backend/model/model_config.json ./model/
+COPY backend/model/gate ./model/gate
 COPY --from=web /web/dist ./web
 
 # Hugging Face runs the container as a non-root user and only /tmp is writable.

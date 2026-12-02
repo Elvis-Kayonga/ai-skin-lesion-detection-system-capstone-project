@@ -1,0 +1,101 @@
+image,truth,gate_says_skin,correct,skin_colour_ratio,object_score,reason
+ISIC_0030440.jpg,skin,True,True,0.989,0.022,looks like skin
+ISIC_0031939.jpg,skin,True,True,0.948,0.016,looks like skin
+ISIC_0033609.jpg,skin,True,True,0.899,0.024,looks like skin
+blurry_example_will_be_rejected.jpg,skin,True,True,0.953,0.062,looks like skin
+bcc_fitz4_10cbd07a.jpg,skin,True,True,0.997,0.016,looks like skin
+bcc_fitz4_185942f8.jpg,skin,True,True,0.971,0.001,looks like skin
+bcc_fitz4_296ec477.jpg,skin,True,True,0.789,0.02,looks like skin
+bcc_fitz4_3b290d26.jpg,skin,True,True,0.996,0.027,looks like skin
+bcc_fitz4_4981320e.jpg,skin,True,True,0.991,0.033,looks like skin
+bcc_fitz4_5e7d0cf1.jpg,skin,True,True,0.962,0.101,looks like skin
+bcc_fitz4_82375585.jpg,skin,True,True,0.654,0.013,looks like skin
+bcc_fitz4_9e9056fd.jpg,skin,True,True,0.997,0.196,looks like skin
+bcc_fitz4_af64774e.jpg,skin,True,True,0.823,0.057,looks like skin
+bcc_fitz4_de24cc0b.jpg,skin,True,True,0.995,0.03,looks like skin
+bcc_fitz4_dec2d1ae.jpg,skin,True,True,0.997,0.015,looks like skin
+bcc_fitz4_ec434ee7.jpg,skin,True,True,0.999,0.055,looks like skin
+bcc_fitz5_5ff2e2cb.jpg,skin,True,True,0.871,0.026,looks like skin
+bcc_fitz5_94646305.jpg,skin,True,True,0.833,0.082,looks like skin
+bcc_fitz5_aae474e9.jpg,skin,True,True,0.997,0.024,looks like skin
+bcc_fitz6_91c13b3c.jpg,skin,True,True,0.994,0.057,looks like skin
+bcc_fitz6_a1d96dfd.jpg,skin,True,True,0.898,0.046,looks like skin
+df_fitz4_6c696fbd.jpg,skin,True,True,0.885,0.008,looks like skin
+mel_fitz4_29a86d89.jpg,skin,True,True,0.993,0.031,looks like skin
+mel_fitz4_30b3bb79.jpg,skin,True,True,0.759,0.02,looks like skin
+mel_fitz4_74c640f2.jpg,skin,True,True,0.851,0.203,looks like skin
+mel_fitz4_8b1aac66.jpg,skin,True,True,0.453,0.027,looks like skin
+mel_fitz4_fd1fa18a.jpg,skin,True,True,0.908,0.016,looks like skin
+mel_fitz5_051e5c8c.jpg,skin,True,True,0.47,0.122,looks like skin
+mel_fitz5_5492bcfe.jpg,skin,True,True,0.634,0.048,looks like skin
+mel_fitz5_889a8ed4.jpg,skin,True,True,0.658,0.063,looks like skin
+mel_fitz6_3b24865e.jpg,skin,True,True,0.53,0.1,looks like skin
+mel_fitz6_4ab4fa98.jpg,skin,True,True,0.704,0.045,looks like skin
+mel_fitz6_c0a31afe.jpg,skin,True,True,0.96,0.003,looks like skin
+fig_samples_r0c0,skin,True,True,0.899,0.026,looks like skin
+fig_samples_r0c1,skin,True,True,0.958,0.06,looks like skin
+fig_samples_r0c2,skin,True,True,0.969,0.047,looks like skin
+fig_samples_r0c3,skin,True,True,0.902,0.043,looks like skin
+fig_samples_r0c4,skin,True,True,0.895,0.026,looks like skin
+fig_samples_r1c0,skin,True,True,0.999,0.044,looks like skin
+fig_samples_r1c1,skin,True,True,0.648,0.029,looks like skin
+fig_samples_r1c2,skin,True,True,0.967,0.036,looks like skin
+fig_samples_r1c3,skin,True,True,0.945,0.027,looks like skin
+fig_samples_r1c4,skin,True,True,0.937,0.021,looks like skin
+fig_samples_r2c0,skin,True,True,0.995,0.024,looks like skin
+fig_samples_r2c1,skin,True,True,0.993,0.034,looks like skin
+fig_samples_r2c2,skin,True,True,0.716,0.404,looks like skin
+fig_samples_r2c3,skin,True,True,0.786,0.042,looks like skin
+fig_samples_r2c4,skin,True,True,0.802,0.051,looks like skin
+fig_samples_r3c0,skin,True,True,0.729,0.014,looks like skin
+fig_samples_r3c1,skin,True,True,0.992,0.042,looks like skin
+fig_samples_r3c2,skin,True,True,0.79,0.031,looks like skin
+fig_samples_r3c3,skin,True,True,0.947,0.019,looks like skin
+fig_samples_r3c4,skin,True,True,0.926,0.011,looks like skin
+fig_samples_r4c0,skin,True,True,0.77,0.034,looks like skin
+fig_samples_r4c1,skin,True,True,0.572,0.27,looks like skin
+fig_samples_r4c2,skin,True,True,0.91,0.189,looks like skin
+fig_samples_r4c3,skin,True,True,0.949,0.084,looks like skin
+fig_samples_r4c4,skin,True,True,0.36,0.028,looks like skin
+fig_samples_r5c0,skin,True,True,0.57,0.033,looks like skin
+fig_samples_r5c1,skin,True,True,0.989,0.096,looks like skin
+fig_samples_r5c2,skin,True,True,0.969,0.024,looks like skin
+fig_samples_r5c3,skin,True,True,0.949,0.052,looks like skin
+fig_samples_r5c4,skin,True,True,0.748,0.037,looks like skin
+fig_samples_r6c0,skin,True,True,0.956,0.024,looks like skin
+fig_samples_r6c1,skin,True,True,0.605,0.023,looks like skin
+fig_samples_r6c2,skin,True,True,0.913,0.047,looks like skin
+fig_samples_r6c3,skin,True,True,0.91,0.029,looks like skin
+fig_samples_r6c4,skin,True,True,0.885,0.028,looks like skin
+camera.jpg,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+chelsea.jpg,not_skin,False,True,0.997,0.856,it looks like a cat (86% confident)
+coffee.jpg,not_skin,False,True,0.758,0.834,it looks like espresso (83% confident)
+coins.jpg,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+colorwheel.jpg,not_skin,False,True,0.118,0.0,only 12% of the photo has skin colours (at least 30% is needed)
+hubble_deep_field.jpg,not_skin,False,True,0.257,0.0,only 26% of the photo has skin colours (at least 30% is needed)
+immunohistochemistry.jpg,not_skin,True,False,0.614,0.047,looks like skin
+logo.jpg,not_skin,False,True,0.179,0.0,only 18% of the photo has skin colours (at least 30% is needed)
+page.jpg,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+retina.jpg,not_skin,False,True,0.038,0.0,only 4% of the photo has skin colours (at least 30% is needed)
+rocket.jpg,not_skin,False,True,0.076,0.0,only 8% of the photo has skin colours (at least 30% is needed)
+text.jpg,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+00_layered_overview.png,not_skin,False,True,0.058,0.0,only 6% of the photo has skin colours (at least 30% is needed)
+01_system_overview.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+02_predict_sequence.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+03_backend_classes.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+04_data_model.png,not_skin,False,True,0.001,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+05_ml_pipeline.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+06_deployment.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+fig_class_distribution.png,not_skin,False,True,0.003,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+fig_class_site.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+fig_confusion_matrix.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+fig_demographics.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+fig_phase3_comparison.png,not_skin,False,True,0.01,0.0,only 1% of the photo has skin colours (at least 30% is needed)
+fig_phase4_comparison.png,not_skin,False,True,0.022,0.0,only 2% of the photo has skin colours (at least 30% is needed)
+fig_phase4b_tuning.png,not_skin,False,True,0.007,0.0,only 1% of the photo has skin colours (at least 30% is needed)
+fig_training_curves.png,not_skin,False,True,0.013,0.0,only 1% of the photo has skin colours (at least 30% is needed)
+fig_uncertainty.png,not_skin,False,True,0.004,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+reliability_diagram_test.png,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+generated_sky,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+generated_grass,not_skin,False,True,0.0,0.0,only 0% of the photo has skin colours (at least 30% is needed)
+generated_paper,not_skin,False,True,0.021,0.0,only 2% of the photo has skin colours (at least 30% is needed)

@@ -12,7 +12,7 @@ from PIL import Image
 from .config import Settings
 from .ml.classifier import EfficientNetClassifier, LesionClassifier
 from .ml.explainer import Explainer, GradCamExplainer
-from .quality import ImageValidator
+from .quality import ImageValidator, SkinContentCheck
 from .security import PasswordHasher, TokenService
 from .storage import ImageStore
 
@@ -41,6 +41,9 @@ class AppContainer:
         importing the Grad-CAM library). Without this, the first real user waited about 8 seconds instead
         of about 1.4. Doing it here moves that cost into server start-up, before anyone is waiting."""
         started = time.perf_counter()
+        for check in self.validator.checks:                 # load the skin gate's object model too
+            if isinstance(check, SkinContentCheck) and check.gate.recogniser is not None:
+                check.gate.recogniser.load()
         size = self.classifier.config.input_size
         noise = np.random.default_rng(0).integers(0, 255, (size, size, 3), dtype=np.uint8)
         image = Image.fromarray(noise)

@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from .core.errors import ImageRejected
+from .ml.skin_gate import ObjectRecogniser, SkinGate
 
 
 class Upload:
@@ -102,6 +103,23 @@ class BlurCheck(QualityCheck):
             )
 
 
+class SkinContentCheck(QualityCheck):
+    """Blocks photos that do not show skin (a cat, a document, a screenshot, a cup...). Added after the
+    defence panel: without it the lesion model would still return one of its 7 classes for any photo.
+    The decision itself lives in `ml.skin_gate.SkinGate` (a colour signal plus a small object model)."""
+
+    def __init__(self, gate: SkinGate):
+        self.gate = gate
+
+    def check(self, upload: Upload) -> None:
+        verdict = self.gate.assess(upload.image)
+        if not verdict.is_skin:
+            raise ImageRejected(
+                f"This photo does not look like skin: {verdict.reason}. "
+                "Please take a close-up photo of the skin lesion, filling most of the frame."
+            )
+
+
 class ImageValidator:
     """Runs the quality rules in order (cheap byte checks first, image checks after)."""
 
@@ -110,13 +128,18 @@ class ImageValidator:
 
     @classmethod
     def from_settings(cls, settings) -> "ImageValidator":
-        return cls([
+        checks: list[QualityCheck] = [
             FileTypeCheck(),
             FileSizeCheck(settings.max_upload_mb),
             DecodableCheck(),
             ResolutionCheck(settings.min_side_px),
             BlurCheck(settings.blur_threshold, settings.sharpness_side_px),
-        ])
+        ]
+        if settings.skin_check_enabled:
+            gate = SkinGate(ObjectRecogniser(settings.skin_gate_weights),
+                            settings.skin_min_colour_ratio, settings.skin_object_veto)
+            checks.append(SkinContentCheck(gate))
+        return cls(checks)
 
     def validate(self, content_type: str | None, data: bytes) -> Image.Image:
         upload = Upload(content_type, data)
