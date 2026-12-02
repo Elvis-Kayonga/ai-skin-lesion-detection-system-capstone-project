@@ -1,0 +1,28 @@
+digraph G {
+  graph [dpi=220, nodesep=0.35, ranksep=0.32, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", fillcolor="#EAF2FB", color="#2F5C8A", fontname="DejaVu Sans", fontsize=15, penwidth=1.4, margin="0.18,0.08"];
+  edge [color="#333333", fontname="DejaVu Sans", fontsize=13, penwidth=1.2];
+  start [label="Start", shape=oval, fillcolor="white"];
+  up [label="Health worker takes or uploads a photo"];
+  q1 [label="Passes 5 photo checks?\n(type, size, readable,\nresolution, blur)", shape=diamond, fillcolor="#FFF6DA", color="#B8860B"];
+  q2 [label="Looks like skin?\n(skin gate: colour\n+ object check)", shape=diamond, fillcolor="#FFF6DA", color="#B8860B"];
+  err [label="Show a clear message\nand ask for a new photo", fillcolor="#FDECEC", color="#B03A3A"];
+  pre [label="Resize to 300 x 300,\nImageNet normalisation"];
+  mc [label="EfficientNet-B3: backbone once,\nclassifier head 10 times (MC Dropout)"];
+  avg [label="Average probabilities,\ncompute entropy"];
+  cam [label="Grad-CAM heatmap for the top class"];
+  q3 [label="Entropy >= threshold\nOR P(melanoma) >= 5%?", shape=diamond, fillcolor="#FFF6DA", color="#B8860B"];
+  rev [label="Mark: Review recommended", fillcolor="#FDECEC", color="#B03A3A"];
+  norev [label="Mark: no review trigger"];
+  save [label="Save case, result and heatmap"];
+  show [label="Show result with disclaimer"];
+  end [label="End", shape=oval, fillcolor="white"];
+  start -> up -> q1;
+  q1 -> q2 [label=" yes"]; q1 -> err [label=" no"];
+  q2 -> pre [label=" yes"]; q2 -> err [label=" no"];
+  err -> up [constraint=false, style=dashed, label=" retake"];
+  pre -> mc -> avg -> cam -> q3;
+  q3 -> rev [label=" yes"]; q3 -> norev [label=" no"];
+  rev -> save; norev -> save; save -> show -> end;
+  {rank=same; q2; err}
+}

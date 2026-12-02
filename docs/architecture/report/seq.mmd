@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor H as Health worker
+    participant W as React web app
+    participant A as FastAPI /predict
+    participant S as ScreeningService
+    participant G as ImageValidator + skin gate
+    participant C as Classifier + Grad-CAM
+    participant D as Database and files
+    H->>W: Choose photo, click Analyse
+    W->>A: POST /predict (photo, token)
+    A->>S: screen(user, photo)
+    S->>G: validate(photo): 5 checks, then skin gate
+    alt photo rejected (bad file, blurry, or not skin)
+        G-->>S: ImageRejected(reason)
+        S-->>A: error
+        A-->>W: 4xx with message
+        W-->>H: Show what to fix
+    else photo accepted
+        G-->>S: image
+        S->>C: predict (10 MC Dropout passes)
+        C-->>S: probabilities, entropy
+        S->>C: explain(top class)
+        C-->>S: heatmap PNG
+        S->>S: ReviewPolicy.decide()
+        S->>D: save case, result, heatmap
+        S-->>A: ScreeningResult
+        A-->>W: JSON result
+        W-->>H: Class, bars, uncertainty, heatmap, warning
+    end

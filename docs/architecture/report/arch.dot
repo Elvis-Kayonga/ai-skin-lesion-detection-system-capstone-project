@@ -1,0 +1,15 @@
+digraph G {
+  graph [dpi=220, rankdir=LR, nodesep=0.45, ranksep=0.55, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", fillcolor="#EAF2FB", color="#2F5C8A", fontname="DejaVu Sans", fontsize=16, penwidth=1.5, margin="0.2,0.1"];
+  edge [fontname="DejaVu Sans", fontsize=14, color="#333333", penwidth=1.3];
+  hw [label="Health worker\n(phone or laptop\nbrowser)", fillcolor="white"];
+  subgraph cluster_host { label="One host (laptop or one cloud VM, Docker Compose)"; fontsize=15; style="dashed,rounded"; color="#777777";
+    web [label="Web app\nReact + Vite"];
+    api [label="API server (FastAPI)\n1. photo checks + skin gate\n2. classifier + uncertainty\n3. Grad-CAM + review rule"];
+    db [label="PostgreSQL\ncases and results", shape=cylinder, fillcolor="#EAF6EC", color="#2E7D32"];
+    fs [label="File storage\nphotos, heatmaps", shape=cylinder, fillcolor="#EAF6EC", color="#2E7D32"];
+    mdl [label="Model files\nEfficientNet-B3 (lesions)\nMobileNetV3 (skin gate)", shape=note, fillcolor="#FFF6DA", color="#B8860B"];
+  }
+  hw -> web [label="HTTPS"]; web -> api [label="REST + JSON\n(token)"];
+  api -> db; api -> fs; api -> mdl [label="loaded once", style=dashed];
+}
